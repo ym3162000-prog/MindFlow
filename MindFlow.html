@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindFlow - Mind Map Studio</title>
+<style>
+:root{--bg:#f3f4f8;--pn:#fff;--tx:#1d2030;--mut:#6b7186;--bd:#dfe2ea;--ac:#6c4cf1}
+@media(prefers-color-scheme:dark){:root{--bg:#14161d;--pn:#1d2029;--tx:#e8eaf2;--mut:#9aa0b5;--bd:#2d3140;--ac:#9a82ff}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:14px "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column;overflow:hidden}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 12px;background:var(--pn);border-bottom:1px solid var(--bd)}
+header b{margin-right:8px;font-size:16px}
+button,select,input{font:inherit;color:inherit}
+button{background:var(--pn);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer}
+button:hover{border-color:var(--ac)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button.p{background:var(--ac);color:#fff;border-color:var(--ac)}
+.sep{width:1px;height:22px;background:var(--bd);margin:0 4px}
+main{flex:1;display:flex;min-height:0}
+#cv{flex:1;position:relative;overflow:hidden;touch-action:none}
+#sv{width:100%;height:100%;display:block}
+aside{width:270px;background:var(--pn);border-left:1px solid var(--bd);padding:12px;overflow:auto}
+aside h4{margin:16px 0 6px;font-size:13px;color:var(--mut);font-weight:600}
+aside h4:first-child{margin-top:0}
+.r{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+.r input[type=text],.r select{width:140px;padding:4px 6px;border:1px solid var(--bd);border-radius:6px;background:var(--bg)}
+.r input[type=color]{width:44px;height:26px;padding:0;border:1px solid var(--bd);border-radius:6px;background:none}
+.r input[type=range]{width:140px}
+details{border-bottom:1px solid var(--bd);padding:6px 0}summary{cursor:pointer;font-weight:600;padding:4px 0}
+.bt{flex-wrap:wrap;display:flex;gap:6px;margin-top:8px}
+#ed{position:fixed;display:none;z-index:9;border:2px solid var(--ac);border-radius:10px;text-align:center;outline:none;background:#fff;color:#111;padding:0 6px}
+#hint{position:absolute;left:12px;bottom:10px;color:var(--mut);font-size:12px;background:var(--pn);padding:4px 8px;border-radius:8px;border:1px solid var(--bd)}
+aside{position:fixed;display:none;z-index:20;max-height:80vh;border:1px solid var(--bd);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.28)}
+#mqb{position:absolute;border:1.5px dashed var(--ac);background:rgba(108,76,241,.12);border-radius:4px;pointer-events:none}
+#sw{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+#sw i{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid var(--bd);transition:transform .12s}
+#sw i:hover{transform:scale(1.18)}
+:root{color-scheme:light dark}
+header select{background:var(--pn);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;cursor:pointer;font-weight:600}
+header select:hover{border-color:var(--ac)}
+option{background:var(--pn);color:var(--tx)}
+@media(max-width:700px){aside{width:200px}}
+</style></head><body>
+<header>
+<b>MindFlow</b>
+<button class="p" id="bc">+ Child</button><button id="bsb">+ Sibling</button><button id="bd">Delete</button><button id="bsl">Select</button>
+<span class="sep"></span>
+<button id="bu">Undo</button><button id="br">Redo</button><button id="bf">Fit</button><button id="bst">Map style</button>
+<span class="sep"></span>
+<select id="fm"><option value="">File...</option><option value="n">New map</option><option value="o">Open...</option><option value="s">Save</option><option value="p">Export PNG</option><option value="v">Export SVG</option></select>
+<select id="fv"><option value="">Arrange...</option><option value="l">Auto-arrange now</option><option value="c">Collapse all</option><option value="e">Expand all</option></select>
+<span id="zl" style="color:var(--mut);margin-left:auto">100%</span>
+<span hidden><button id="bn"></button><button id="bo"></button><button id="bs"></button><button id="bp"></button><button id="bv"></button><button id="bl"></button><button id="bca"></button><button id="bea"></button></span>
+<input type="file" id="fi" accept=".json" hidden><input type="file" id="im" accept="image/*" hidden>
+</header>
+<main>
+<div id="cv"><svg id="sv"><g id="w"></g></svg><div id="mqb" style="display:none"></div><div id="hint">Double-click a bubble to type · Right-click to style it · Shift+click or drag a box (Select button) to pick many · Click the round arrow to fold</div></div>
+<aside><div id="np"><div style="color:var(--mut);margin-bottom:6px">Bubble color</div><div id="sw"></div><div class="bt" style="margin:0 0 12px"><button id="pim">Add picture</button><button id="prm">Remove picture</button></div>
+<details open><summary>Text &amp; shape</summary>
+<div class="r">Text<input type="text" id="pt"></div>
+<div class="r">Icon / emoji<input type="text" id="pic" placeholder="e.g. ⭐"></div>
+<div class="r">Shape<select id="psh"><option value="pill">Pill</option><option value="rect">Rounded box</option><option value="ellipse">Ellipse</option><option value="hex">Hexagon</option><option value="none">Underline only</option></select></div>
+<div class="r">Font<select id="pfo"></select></div>
+<div class="r">Size<input type="range" id="psz" min="10" max="44"></div>
+<div class="r">Bold<input type="checkbox" id="pbl"></div>
+<div class="r">Italic<input type="checkbox" id="pit"></div>
+</details>
+<details open><summary>Colors</summary>
+<div class="r">Fill<input type="color" id="pfi"></div>
+<div class="r">Text<input type="color" id="pco"></div>
+<div class="r">Border<input type="color" id="pbo"></div>
+<div class="r">Whole branch<input type="color" id="pbc"></div>
+</details>
+<details><summary>Box</summary>
+<div class="r">Border width<input type="range" id="pbw" min="0" max="8" step=".5"></div>
+<div class="r">Dashed border<input type="checkbox" id="pdh"></div>
+<div class="r">Corner radius<input type="range" id="prd" min="0" max="30"></div>
+<div class="r">Padding<input type="range" id="ppd" min=".5" max="2.5" step=".1"></div>
+<div class="r">Opacity<input type="range" id="pop" min=".2" max="1" step=".05"></div>
+<div class="r">Shadow<input type="checkbox" id="psd"></div>
+</details>
+<details><summary>Line to this node</summary>
+<div class="r">Color<input type="color" id="plc"></div>
+<div class="r">Width<input type="range" id="plw" min="1" max="12"></div>
+</details>
+<div class="bt"><button id="prs">Reset</button><button id="pap">Copy to branch</button><button id="pal">Copy to level</button></div>
+</div><h4>Whole map</h4>
+<details><summary>Look</summary>
+<div class="r">Theme<select id="gth"><option value="delight">Delight</option><option value="rainbow">Rainbow</option><option value="classic">Classic</option><option value="midnight">Midnight</option></select></div>
+<div class="r">Background<input type="color" id="gbg"></div>
+<div class="r">Pattern<select id="ggr"><option value="dots">Dots</option><option value="grid">Grid</option><option value="none">Plain</option></select></div>
+<div class="r">Pattern size<input type="range" id="ggs" min="12" max="80"></div>
+<div class="r">Font<select id="gfo"></select></div>
+</details>
+<details><summary>Lines</summary>
+<div class="r">Style<select id="gls"><option value="curve">Curved</option><option value="straight">Straight</option><option value="elbow">Elbow</option><option value="dashed">Dashed curve</option></select></div>
+<div class="r">Width<input type="range" id="glw" min="1" max="10"></div>
+<div class="r">Arrow heads<input type="checkbox" id="gar"></div>
+</details>
+<details><summary>Layout</summary>
+<div class="r">Grow to<select id="gsd"><option value="both">Both sides</option><option value="right">Right</option><option value="left">Left</option></select></div>
+<div class="r">Across gap<input type="range" id="ggx" min="30" max="160"></div>
+<div class="r">Up/down gap<input type="range" id="ggy" min="0" max="60"></div>
+<div class="r">Auto-arrange<input type="checkbox" id="gau"></div>
+</details>
+</aside>
+</main>
+<input id="ed" type="text">
+<script>
+const $=s=>document.getElementById(s),sv=$('sv');
+const PAL=['#a855f7','#10b981','#3b82f6','#ef4444','#f59e0b','#ec4899','#06b6d4','#84cc16'];
+const FONTS={System:'Segoe UI,system-ui,sans-serif',Serif:'Georgia,serif',Rounded:'Trebuchet MS,sans-serif',Mono:'Consolas,monospace',Handwritten:'Comic Sans MS,cursive'};
+const TH={
+delight:{bg:'#ffffff',root:{fill:'#ffffff',color:'#1d2030',border:'#1d2030',shape:'pill'},lv:(d,c)=>({fill:'#ffffff',color:'#1d2030',border:c,shape:'pill'})},
+rainbow:{bg:'#f6f6fb',root:{fill:'#334155',color:'#ffffff',border:'#334155',shape:'rect'},lv:(d,c)=>({fill:c,color:'#ffffff',border:c,shape:'rect'})},
+classic:{bg:'#ffffff',line:'#8c929c',root:{fill:'#ffa800',color:'#ffffff',border:'#ffa800',shape:'ellipse'},lv:d=>d==1?{fill:'#ffd98a',color:'#333333',border:'#ffd98a',shape:'rect'}:d==2?{fill:'#1e7be8',color:'#ffffff',border:'#1e7be8',shape:'pill'}:{fill:'#7fc8f8',color:'#0b2540',border:'#7fc8f8',shape:'hex'}},
+midnight:{bg:'#14161d',root:{fill:'#6c4cf1',color:'#ffffff',border:'#6c4cf1',shape:'pill'},lv:(d,c)=>({fill:'#232736',color:'#e8eaf2',border:c,shape:'pill'})}};
+let SEL=new Set(),mq=null,selMode=false,AN=null,animId=0,S,hist=[],hi=-1,V={x:0,y:0,k:1},drag=null,pan=null,VIS=[],lastClick={t:0,id:null};
+const cx=document.createElement('canvas').getContext('2d');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kids=id=>Object.values(S.nodes).filter(n=>n.p===id);
+const desc=n=>kids(n.id).flatMap(k=>[k,...desc(k)]);
+const N=()=>S.nodes[S.sel];
+const dep=n=>{let d=0;while(n.p){n=S.nodes[n.p];d++}return d};
+const sd=n=>n.p?(n.x>=S.nodes[n.p].x?1:-1):1;
+const cnt=n=>desc(n).length;
+
+function add(pid,t='New idea'){const p=S.nodes[pid],ks=kids(pid),id='n'+S.next++;let dir=p.dir,bc=p.bc;
+ if(pid===S.root){const l=ks.filter(k=>k.dir<0).length;dir=S.g.side=='right'?1:S.g.side=='left'?-1:(ks.length-l<=l?1:-1);bc=PAL[ks.length%PAL.length]}
+ S.nodes[id]={id,p:pid,t,x:ks.length?ks[0].x:p.x+dir*((p.w||100)/2+S.g.gx+70),y:ks.length?Math.max(...ks.map(k=>k.y))+52:p.y,dir,bc,s:{},c:0};p.c=0;return S.nodes[id]}
+function fresh(){S={nodes:{n1:{id:'n1',p:null,t:'My big idea',x:0,y:0,dir:1,bc:'#6c4cf1',s:{},c:0}},root:'n1',sel:'n1',next:2,
+ g:{theme:'delight',bg:'#ffffff',grid:'dots',ls:'curve',lw:3,arr:1,font:FONTS.System,auto:1,gx:70,gy:14}};
+ [['Research',['Sources','Interviews']],['Design',['Sketches','Prototype','Feedback']],['Build',['Frontend','Backend']],['Launch',['Marketing','Support']]].forEach(([t,c])=>{const k=add('n1',t);c.forEach(x=>add(k.id,x))})}
+
+function st(n){const d=dep(n),th=TH[S.g.theme];return Object.assign({size:d==0?22:d==1?17:15,bw:2.5,pad:1,op:1,rd:8},d?th.lv(d,n.bc):th.root,n.s)}
+const DEFS='<defs><filter id="sd" x="-20%" y="-20%" width="140%" height="170%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".28"/></filter></defs>';
+const lab=(n,s)=>(s.ic?s.ic+' ':'')+n.t;
+const wt=(n,s)=>s.bold===undefined?(n.p?500:700):(s.bold?700:500);
+function meas(n){const s=st(n);cx.font=`${s.ital?'italic ':''}${wt(n,s)} ${s.size}px ${s.font||S.g.font}`;
+ n.w=Math.max(n.p?50:90,cx.measureText(lab(n,s)).width+s.size*1.8*s.pad+(s.shape=='hex'?s.size:0));n.h=(s.size*1.2+(n.p?14:22))*(.6+.4*s.pad);n.bh=n.h;if(n.img){n.w=Math.max(n.w,n.iw+24);n.h+=n.ih+14}}
+const vis=n=>n.c?[]:kids(n.id);
+function sh(n){return Math.max(n.h+S.g.gy,vis(n).reduce((a,k)=>a+sh(k),0))}
+function place(n,d,y,h,p){n.x=p.x+d*(p.w/2+S.g.gx+n.w/2);n.y=y+h/2;const ks=vis(n),tot=ks.reduce((a,k)=>a+sh(k),0);let yy=y+(h-tot)/2;ks.forEach(k=>{const kh=sh(k);place(k,d,yy,kh,n);yy+=kh})}
+function layout(){Object.values(S.nodes).forEach(meas);const r=S.nodes[S.root];r.x=0;r.y=0;
+ [-1,1].forEach(d=>{const ks=kids(r.id).filter(k=>k.dir==d),hs=ks.map(sh);let y=-hs.reduce((a,b)=>a+b,0)/2;ks.forEach((k,i)=>{place(k,d,y,hs[i],r);y+=hs[i]})})}
+const rel=()=>{if(S.g.auto)layout();render()};
+
+function shape(n,s){const w=n.w,h=n.h,a=`fill="${s.fill}" stroke="${s.border}" stroke-width="${s.bw}"${s.dash?' stroke-dasharray="7 5"':''} opacity="${s.op}"${s.sh?' filter="url(#sd)"':''}`;
+ if(s.shape=='none')return `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="none"/><line x1="${-w/2}" x2="${w/2}" y1="${h/2}" y2="${h/2}" stroke="${s.border}" stroke-width="${Math.max(1,s.bw)}" stroke-linecap="round"/>`;
+ if(s.shape=='ellipse')return `<ellipse rx="${w/2*1.08}" ry="${h/2*1.2}" ${a}/>`;
+ if(s.shape=='hex'){const i=h*.4;return `<polygon points="${-w/2+i},${-h/2} ${w/2-i},${-h/2} ${w/2},0 ${w/2-i},${h/2} ${-w/2+i},${h/2} ${-w/2},0" ${a}/>`}
+ return `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${s.shape=='rect'?s.rd:Math.min(h/2,(n.bh||h)/2)}" ${a}/>`}
+function link(p,c){const g=S.g,d=sd(c),sx=p.x+d*p.w/2,sy=p.y,ex=c.x-d*c.w/2,ey=c.y,m=(ex-sx)/2,col=c.lc||TH[g.theme].line||c.bc,ls=g.ls,lw=c.lw||g.lw;
+ const D=ls=='straight'?`M${sx} ${sy}L${ex} ${ey}`:ls=='elbow'?`M${sx} ${sy}H${sx+m}V${ey}H${ex}`:`M${sx} ${sy}C${sx+m} ${sy},${ex-m} ${ey},${ex} ${ey}`;
+ let o=`<path d="${D}" fill="none" stroke="${col}" stroke-width="${lw}" stroke-linecap="round"${ls=='dashed'?' stroke-dasharray="8 6"':''}/>`;
+ if(g.arr)o+=`<polygon points="${ex},${ey} ${ex-d*11},${ey-6} ${ex-d*11},${ey+6}" fill="${col}"/>`;return o}
+function node(n,s,nk){const d=sd(n),r=n.id===S.root,prim=n.id===S.sel,sel=prim||SEL.has(n.id);
+ let o=`<g transform="translate(${n.x} ${n.y})" data-id="${n.id}" style="cursor:grab">${shape(n,s)}${n.img?`<image href="${n.img}" x="${-n.iw/2}" y="${-n.h/2+8}" width="${n.iw}" height="${n.ih}" preserveAspectRatio="xMidYMid slice" style="pointer-events:none"/>`:''}<text y="${n.h/2-n.bh/2}" text-anchor="middle" dominant-baseline="central" font-size="${s.size}" font-weight="${wt(n,s)}" font-style="${s.ital?'italic':'normal'}" font-family="${esc(s.font||S.g.font)}" fill="${s.color}" style="pointer-events:none;user-select:none">${esc(lab(n,s))}</text>`;
+ if(sel)o+=`<rect class="ui" x="${-n.w/2-6}" y="${-n.h/2-6}" width="${n.w+12}" height="${n.h+12}" rx="${n.h/2+6}" fill="none" stroke="#6c4cf1" stroke-width="2" stroke-dasharray="5 4" style="pointer-events:none"/>`;
+ if(nk){const bx=d*(n.w/2+18),f=n.c?1:-1,cc=n.c?n.bc:'#ffffff',ar=n.c?'#ffffff':n.bc;o+=`<g data-a="tg" data-id="${n.id}" style="cursor:pointer"><circle cx="${bx}" r="12" fill="${cc}" stroke="${n.bc}" stroke-width="2.5"/><polyline points="${bx-3*d*f},-5 ${bx+3*d*f},0 ${bx-3*d*f},5" fill="none" stroke="${ar}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none"/>${n.c?`<text x="${bx+d*21}" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="${n.bc}" style="pointer-events:none">${cnt(n)}</text>`:''}</g>`}
+ if(prim&&SEL.size<2){const bx=r?0:d*(n.w/2+(nk?40:16)),by=r?n.h/2+18:0;o+=`<g class="ui" data-a="ad" data-id="${n.id}" style="cursor:pointer"><circle cx="${bx}" cy="${by}" r="10" fill="#6c4cf1"/><text x="${bx}" y="${by}" text-anchor="middle" dominant-baseline="central" font-size="15" font-weight="700" fill="#fff" style="pointer-events:none">+</text></g>`}
+ return o+'</g>'}
+function render(){Object.values(S.nodes).forEach(meas);let L='',Nn='';VIS=[];
+ const wrap=(n,h)=>AN&&AN.op[n.id]!==undefined&&AN.op[n.id]<1?`<g opacity="${AN.op[n.id].toFixed(2)}">${h}</g>`:h;
+ (function walk(n){const ks=kids(n.id);VIS.push(n);if(!n.c||(AN&&ks.some(k=>AN.A[k.id])))ks.forEach(k=>{L+=wrap(k,link(n,k));walk(k)});Nn+=wrap(n,node(n,st(n),ks.length))})(S.nodes[S.root]);
+ $('w').innerHTML=DEFS+L+Nn;$('w').setAttribute('transform',`translate(${V.x} ${V.y}) scale(${V.k})`);
+ const c=$('cv'),g=S.g,z=(S.g.ps||24)*V.k,col='rgba(128,128,140,.35)';c.style.backgroundColor=g.bg;
+ c.style.backgroundImage=g.grid=='dots'?`radial-gradient(${col} 1.3px,transparent 1.6px)`:g.grid=='grid'?`linear-gradient(${col} 1px,transparent 1px),linear-gradient(90deg,${col} 1px,transparent 1px)`:'none';
+ c.style.backgroundSize=`${z}px ${z}px`;c.style.backgroundPosition=`${V.x}px ${V.y}px`;$('zl').textContent=Math.round(V.k*100)+'%'}
+
+function bbox(){let a=1e9,b=1e9,c=-1e9,d=-1e9;VIS.forEach(n=>{a=Math.min(a,n.x-n.w/2-30);c=Math.max(c,n.x+n.w/2+30);b=Math.min(b,n.y-n.h/2-30);d=Math.max(d,n.y+n.h/2+40)});return{x:a,y:b,w:c-a,h:d-b}}
+function fit(){const r=sv.getBoundingClientRect(),b=bbox(),k=Math.min(r.width/b.w,r.height/b.h,1.4);V.k=k;V.x=r.width/2-(b.x+b.w/2)*k;V.y=r.height/2-(b.y+b.h/2)*k;render()}
+
+const snap=()=>JSON.stringify(S);
+function commit(){hist.length=hi+1;hist.push(snap());if(hist.length>100)hist.shift();hi=hist.length-1;try{localStorage.setItem('mindflow',hist[hi])}catch(e){}}
+function loadJ(j){SEL.clear();S=JSON.parse(j);render();sync()}
+function sync(){const n=N();if(n){const s=st(n);$('pt').value=n.t;$('psh').value=s.shape;$('pfi').value=s.fill;$('pco').value=s.color;$('pbo').value=s.border;$('pbc').value=n.bc;$('psz').value=s.size;$('pfo').value=s.font||'';$('pbl').checked=s.bold!==undefined?!!s.bold:!n.p;$('pit').checked=!!s.ital;$('pdh').checked=!!s.dash;$('psd').checked=!!s.sh;$('pic').value=s.ic||'';$('pbw').value=s.bw;$('prd').value=s.rd;$('ppd').value=s.pad;$('pop').value=s.op;$('plc').value=n.lc||n.bc;$('plw').value=n.lw||S.g.lw}
+ const g=S.g;$('gth').value=g.theme;$('gbg').value=g.bg;$('ggr').value=g.grid;$('gls').value=g.ls;$('glw').value=g.lw;$('gar').checked=!!g.arr;$('gfo').value=g.font;$('ggx').value=g.gx;$('gau').checked=!!g.auto;$('ggy').value=g.gy;$('ggs').value=g.ps||24;$('gsd').value=g.side||'both'}
+
+const vlist=()=>{const a=[];(function w(n){a.push(n);vis(n).forEach(w)})(S.nodes[S.root]);return a};
+function animate(fn){const my=++animId,A={},B={};vlist().forEach(n=>A[n.id]={x:n.x,y:n.y});fn();Object.values(S.nodes).forEach(meas);if(S.g.auto)layout();vlist().forEach(n=>B[n.id]={x:n.x,y:n.y});
+ const anc=(n,M)=>{let q=n;while(q.p){q=S.nodes[q.p];if(M[q.id])return M[q.id]}return M[S.root]},F={};
+ Object.values(S.nodes).forEach(n=>{if(A[n.id]||B[n.id])F[n.id]={a:A[n.id]||anc(n,A),b:B[n.id]||anc(n,B),o0:A[n.id]?1:0,o1:B[n.id]?1:0}});
+ const t0=performance.now();AN={A,op:{}};
+ (function f(now){if(my!=animId)return;const t=Math.min(1,(now-t0)/340),e=1-Math.pow(1-t,3);
+  for(const id in F){const q=F[id],n=S.nodes[id];n.x=q.a.x+(q.b.x-q.a.x)*e;n.y=q.a.y+(q.b.y-q.a.y)*e;AN.op[id]=q.o0+(q.o1-q.o0)*e}
+  if(t<1){render();requestAnimationFrame(f)}else{AN=null;for(const id in F){const q=B[id]||A[id];S.nodes[id].x=q.x;S.nodes[id].y=q.y}render()}})(t0)}
+function addChild(){let n;animate(()=>{n=add(S.sel);S.sel=n.id});commit();sync();setTimeout(()=>edit(n.id),360)}
+function addSib(){const c=N();if(!c.p)return addChild();let m;animate(()=>{m=add(c.p);S.sel=m.id});commit();sync();setTimeout(()=>edit(m.id),360)}
+const ids=()=>SEL.size?[...SEL].filter(i=>S.nodes[i]):[S.sel];
+function pick(id,add){if(add){if(!SEL.size)SEL.add(S.sel);SEL.has(id)?SEL.delete(id):SEL.add(id);S.sel=SEL.has(id)?id:([...SEL][0]||id)}else{if(!SEL.has(id))SEL.clear();S.sel=id}render();sync()}
+function drawMq(){const b=$('mqb'),q=mq;b.style.display='block';b.style.left=Math.min(q.x0,q.x1)+'px';b.style.top=Math.min(q.y0,q.y1)+'px';b.style.width=Math.abs(q.x1-q.x0)+'px';b.style.height=Math.abs(q.y1-q.y0)+'px'}
+function endMq(){const q=mq;mq=null;$('mqb').style.display='none';const a=(Math.min(q.x0,q.x1)-V.x)/V.k,b=(Math.min(q.y0,q.y1)-V.y)/V.k,c=(Math.max(q.x0,q.x1)-V.x)/V.k,d=(Math.max(q.y0,q.y1)-V.y)/V.k;
+ VIS.forEach(n=>{if(n.x+n.w/2>a&&n.x-n.w/2<c&&n.y+n.h/2>b&&n.y-n.h/2<d)SEL.add(n.id)});if(SEL.size)S.sel=[...SEL][0];render();sync()}
+function del(){const L=ids().filter(i=>S.nodes[i]&&S.nodes[i].p);if(!L.length)return;const p=S.nodes[L[0]].p;L.forEach(i=>{const n=S.nodes[i];if(!n)return;desc(n).forEach(k=>delete S.nodes[k.id]);delete S.nodes[i]});SEL.clear();S.sel=S.nodes[p]?p:S.root;rel();commit();sync()}
+function tog(id){animate(()=>{const n=S.nodes[id];n.c=n.c?0:1});commit()}
+function foldAll(v){animate(()=>{Object.values(S.nodes).forEach(n=>{if(n.p&&kids(n.id).length)n.c=v})});commit()}
+function edit(id){const n=S.nodes[id],r=sv.getBoundingClientRect(),i=$('ed'),s=st(n),w=n.w*V.k+24;
+ i.style.cssText=`display:block;left:${r.left+V.x+n.x*V.k-w/2}px;top:${r.top+V.y+(n.y+n.h/2-n.bh)*V.k}px;width:${w}px;height:${n.bh*V.k}px;font:${s.size*V.k}px ${S.g.font}`;
+ i.value=n.t;i.dataset.id=id;i.focus();i.select()}
+function fin(){const i=$('ed');if(i.style.display!='block')return;i.style.display='none';const n=S.nodes[i.dataset.id];if(n&&i.value.trim())n.t=i.value.trim();rel();commit();sync()}
+$('ed').addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter'){e.preventDefault();fin();sv.focus()}else if(e.key=='Escape'){$('ed').style.display='none'}else if(e.key=='Tab'){e.preventDefault();fin();addChild()}});
+$('ed').addEventListener('blur',fin);
+
+sv.addEventListener('pointerdown',e=>{if(e.button==2)return;
+ const a=e.target.closest('[data-a]');
+ if(a){if(a.dataset.a=='tg')tog(a.dataset.id);else{S.sel=a.dataset.id;addChild()}return}
+ const nd=e.target.closest('[data-id]');sv.setPointerCapture(e.pointerId);
+ if(nd){const id=nd.dataset.id,now=Date.now(),dbl=lastClick.id==id&&now-lastClick.t<550;lastClick={t:now,id};
+  pick(id,e.shiftKey||e.ctrlKey);
+  
+  drag={id,x:e.clientX,y:e.clientY,ids:[...new Set(ids().flatMap(i=>[i,...desc(S.nodes[i]).map(k=>k.id)]))],moved:0,dbl}}
+ else if(e.shiftKey||selMode){const r=sv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;mq={x0:x,y0:y,x1:x,y1:y};if(!e.shiftKey)SEL.clear()}
+ else{pan={x:e.clientX-V.x,y:e.clientY-V.y};if(SEL.size){SEL.clear();render()}}});
+sv.addEventListener('pointermove',e=>{
+ if(drag){const dx=(e.clientX-drag.x)/V.k,dy=(e.clientY-drag.y)/V.k;if(Math.abs(dx)+Math.abs(dy)<.5)return;if(!drag.moved&&S.g.auto){S.g.auto=0;sync()}drag.moved=1;drag.x=e.clientX;drag.y=e.clientY;drag.ids.forEach(i=>{S.nodes[i].x+=dx;S.nodes[i].y+=dy});render()}
+ else if(mq){const r=sv.getBoundingClientRect();mq.x1=e.clientX-r.left;mq.y1=e.clientY-r.top;drawMq()}else if(pan){V.x=e.clientX-pan.x;V.y=e.clientY-pan.y;render()}});
+const up=()=>{if(mq)endMq();const d=drag;if(d&&d.moved)commit();drag=null;pan=null;if(d&&d.dbl&&!d.moved){lastClick={t:0,id:null};setTimeout(()=>edit(d.id),0)}};
+sv.addEventListener('pointerup',up);sv.addEventListener('pointercancel',up);
+sv.addEventListener('wheel',e=>{e.preventDefault();const r=sv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,nk=Math.min(3,Math.max(.2,V.k*(e.deltaY<0?1.1:1/1.1)));V.x=mx-(mx-V.x)*nk/V.k;V.y=my-(my-V.y)*nk/V.k;V.k=nk;render()},{passive:false});
+
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const c=e.ctrlKey||e.metaKey;
+ if(c&&e.key=='z'){e.preventDefault();undo()}else if(c&&e.key=='y'){e.preventDefault();redo()}else if(c&&e.key=='s'){e.preventDefault();save()}
+ else if(e.key=='Tab'){e.preventDefault();addChild()}else if(e.key=='Enter'){e.preventDefault();addSib()}
+ else if(e.key=='Delete'||e.key=='Backspace')del();else if(c&&e.key=='a'){e.preventDefault();VIS.forEach(n=>SEL.add(n.id));render();sync()}else if(e.key=='F2')edit(S.sel);else if(e.key==' '){e.preventDefault();tog(S.sel)}});
+function undo(){if(hi>0){hi--;loadJ(hist[hi])}}function redo(){if(hi<hist.length-1){hi++;loadJ(hist[hi])}}
+
+const FOR=[['pt',v=>N().t=v],['psh',v=>N().s.shape=v],['pfi',v=>N().s.fill=v],['pco',v=>N().s.color=v],['pbo',v=>N().s.border=v],['psz',v=>N().s.size=+v],
+ ['pbc',v=>{const n=N();n.bc=v;desc(n).forEach(k=>k.bc=v)}],['gbg',v=>S.g.bg=v],['ggr',v=>S.g.grid=v],['gls',v=>S.g.ls=v],['glw',v=>S.g.lw=+v],['gar',v=>S.g.arr=v?1:0],['gfo',v=>S.g.font=v],['ggx',v=>S.g.gx=+v],['gau',v=>S.g.auto=v?1:0],
+ ['pfo',v=>{if(v)N().s.font=v;else delete N().s.font}],['pbl',v=>N().s.bold=v],['pit',v=>N().s.ital=v],['pdh',v=>N().s.dash=v],['psd',v=>N().s.sh=v],['pic',v=>N().s.ic=v],
+ ['pbw',v=>N().s.bw=+v],['prd',v=>N().s.rd=+v],['ppd',v=>N().s.pad=+v],['pop',v=>N().s.op=+v],['plc',v=>N().lc=v],['plw',v=>N().lw=+v],
+ ['ggy',v=>S.g.gy=+v],['ggs',v=>S.g.ps=+v],['gsd',v=>{S.g.side=v;kids(S.root).forEach((k,i)=>{const d=v=='right'?1:v=='left'?-1:(i%2?-1:1);[k,...desc(k)].forEach(x=>x.dir=d)})}],
+ ['gth',v=>{S.g.theme=v;S.g.bg=TH[v].bg;Object.values(S.nodes).forEach(n=>n.s={})}]];
+Object.entries(FONTS).forEach(([k,v])=>$('gfo').add(new Option(k,v)));$('pfo').add(new Option('Map default',''));Object.entries(FONTS).forEach(([k,v])=>$('pfo').add(new Option(k,v)));
+FOR.forEach(([id,fn])=>{const el=$(id),ck=el.type=='checkbox';
+ el.addEventListener('input',()=>{const v=ck?el.checked:el.value,k=S.sel;ids().forEach(i=>{S.sel=i;fn(v)});S.sel=k;rel();if(id=='gth')sync()});
+ el.addEventListener('change',()=>{commit();if(id=='gau'&&el.checked){rel()}})});
+$('prs').onclick=()=>{ids().forEach(i=>{const n=S.nodes[i];n.s={};delete n.lc;delete n.lw});rel();commit();sync()};
+$('pap').onclick=()=>{const n=N();desc(n).forEach(k=>k.s={...n.s});rel();commit()};
+
+const dl=(b,name)=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+function save(){dl(new Blob([snap()],{type:'application/json'}),'mindmap.json')}
+function svgStr(){const b=bbox(),c=$('w').cloneNode(true);c.removeAttribute('transform');c.querySelectorAll('.ui').forEach(e=>e.remove());
+ return{b,s:`<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.x} ${b.y} ${b.w} ${b.h}" width="${b.w}" height="${b.h}"><rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" fill="${S.g.bg}"/>${c.innerHTML}</svg>`}}
+$('bv').onclick=()=>dl(new Blob([svgStr().s],{type:'image/svg+xml'}),'mindmap.svg');
+$('bp').onclick=()=>{const{b,s}=svgStr(),im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=b.w*2;c.height=b.h*2;const x=c.getContext('2d');x.scale(2,2);x.drawImage(im,0,0,b.w,b.h);c.toBlob(bl=>dl(bl,'mindmap.png'))};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)};
+$('bs').onclick=save;$('bo').onclick=()=>$('fi').click();
+$('fi').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{S=JSON.parse(t);commit();render();sync();fit()}catch(x){alert('This file is not a valid MindFlow map.')}});e.target.value=''};
+$('bn').onclick=()=>{if(confirm('Start a new map? Your current map stays in undo history.')){fresh();S.nodes.n1.t='New map';Object.values(S.nodes).forEach(n=>{if(n.id!='n1')delete S.nodes[n.id]});layout();commit();sync();fit()}};
+$('bu').onclick=undo;$('br').onclick=redo;$('bc').onclick=addChild;$('bsb').onclick=addSib;$('bd').onclick=del;
+$('bca').onclick=()=>foldAll(1);$('bea').onclick=()=>foldAll(0);$('bf').onclick=fit;$('bl').onclick=()=>{layout();render();commit()};
+$('pal').onclick=()=>{const n=N(),d=dep(n);Object.values(S.nodes).forEach(k=>{if(dep(k)==d)k.s={...n.s}});rel();commit()};
+const MAP={n:'bn',o:'bo',s:'bs',p:'bp',v:'bv',l:'bl',c:'bca',e:'bea'};
+['fm','fv'].forEach(i=>$(i).onchange=e=>{const b=MAP[e.target.value];e.target.value='';if(b)$(b).click()});
+const AS=document.querySelector('aside');
+function showPop(x,y,node){$('np').style.display=node?'':'none';AS.style.display='block';AS.style.left=Math.max(8,Math.min(x,innerWidth-AS.offsetWidth-8))+'px';AS.style.top=Math.max(8,Math.min(y,innerHeight-AS.offsetHeight-8))+'px'}
+const hidePop=()=>AS.style.display='none';
+sv.addEventListener('contextmenu',e=>{e.preventDefault();const nd=e.target.closest('[data-id]');if(nd){if(!SEL.has(nd.dataset.id))SEL.clear();S.sel=nd.dataset.id;render();sync()}showPop(e.clientX,e.clientY,!!nd)});
+document.addEventListener('pointerdown',e=>{if(e.button==0&&!e.target.closest('aside'))hidePop()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){hidePop();SEL.clear();render()}});
+$('bst').onclick=e=>{e.stopPropagation();showPop(innerWidth-290,60,false)};
+['#ffffff','#fde68a','#fca5a5','#fdba74','#86efac','#67e8f9','#93c5fd','#c4b5fd','#f9a8d4','#1e293b','#a855f7','#10b981','#3b82f6','#ef4444','#f59e0b'].forEach(c=>{const i=document.createElement('i');i.style.background=c;i.onclick=()=>{const n=N(),h=parseInt(c.slice(1),16),l=((h>>16)*299+((h>>8)&255)*587+(h&255)*114)/1000;ids().forEach(i=>Object.assign(S.nodes[i].s,{fill:c,border:c=='#ffffff'?'#94a3b8':c,color:l>150?'#1d2030':'#ffffff'}));render();commit();sync()};$('sw').appendChild(i)});
+function setImg(id,f){if(!f||!f.type.startsWith('image/')||!S.nodes[id])return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,160/im.width,120/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*k*2);c.height=Math.round(im.height*k*2);c.getContext('2d').drawImage(im,0,0,c.width,c.height);const n=S.nodes[id];n.img=c.toDataURL(/png|webp|gif/.test(f.type)?'image/png':'image/jpeg',.85);n.iw=Math.round(im.width*k);n.ih=Math.round(im.height*k);rel();commit()};im.src=r.result};r.readAsDataURL(f)}
+$('bsl').onclick=()=>{selMode=!selMode;$('bsl').classList.toggle('p',selMode);sv.style.cursor=selMode?'crosshair':''};
+$('pim').onclick=()=>$('im').click();
+$('im').onchange=e=>{setImg(S.sel,e.target.files[0]);e.target.value=''};
+$('prm').onclick=()=>{const n=N();delete n.img;delete n.iw;delete n.ih;rel();commit()};
+sv.addEventListener('dragover',e=>e.preventDefault());
+sv.addEventListener('drop',e=>{e.preventDefault();const nd=e.target.closest('[data-id]');if(nd){S.sel=nd.dataset.id;sync()}setImg(S.sel,e.dataTransfer.files[0])});
+window.addEventListener('resize',render);
+
+try{const j=localStorage.getItem('mindflow');if(j)S=JSON.parse(j)}catch(e){}
+if(!S){fresh();layout()}
+commit();render();sync();fit();
+</script></body></html>
